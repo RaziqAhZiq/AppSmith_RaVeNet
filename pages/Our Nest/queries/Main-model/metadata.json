@@ -15,6 +15,15 @@
         },
         {
           "name": "loading"
+        },
+        {
+          "name": "goalsData"
+        },
+        {
+          "name": "goalsStatus"
+        },
+        {
+          "name": "goalsBusy"
         }
       ],
       "paginationType": "NONE",

@@ -1,6 +1,64 @@
 export default {
 	status: "",
 	loading: false,
+	goalsData: null,
+	goalsStatus: "",
+	goalsBusy: false,
+
+	// ---------- Shared goals (App Goals tab, via the Apps Script API) ----------
+	// base64url: only letters, digits, - and _, so it survives the URL untouched
+	b64url(s) {
+		return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+	},
+
+	async goalsCall(params) {
+		this.goalsBusy = true;
+		try {
+			const r = await Goals_Call.run(params);
+			const d = typeof r === "string" ? JSON.parse(r) : r;
+			if (!d || !d.ok) throw new Error((d && d.error) || "no response");
+			this.goalsData = d.goals;
+			this.goalsStatus = "";
+			return d.goals;
+		} catch (e) {
+			// never show the request URL: it carries the key
+			const msg = String(e.message || e).replace(/https?:\S+/g, "").replace(/key=[^&\s"]+/g, "").slice(0, 120);
+			this.goalsStatus = "Couldn't reach the goals sheet" + (msg.trim() ? " (" + msg.trim() + ")" : "");
+			return null;
+		} finally {
+			this.goalsBusy = false;
+		}
+	},
+
+	// Every click in the dashboard lands here
+	async handle(a) {
+		if (!a || !a.type) return;
+		const p = a.payload || {};
+		if (a.type === "ready" || a.type === "reloadGoals") return this.goalsCall({ action: "list" });
+		if (a.type === "saveGoal") {
+			const ok = await this.goalsCall({ action: "save", g: this.b64url(JSON.stringify(p.goal)) });
+			showAlert(ok ? "Goal saved 💖" : this.goalsStatus, ok ? "success" : "error");
+			return;
+		}
+		if (a.type === "deleteGoal") {
+			const ok = await this.goalsCall({ action: "delete", id: p.id });
+			showAlert(ok ? "Goal removed" : this.goalsStatus, ok ? "info" : "error");
+			return;
+		}
+		if (a.type === "refresh") return this.refresh();
+	},
+
+	goalIcon(g) {
+		const t = String((g.goal || "") + " " + (g.group || ""));
+		if (/wedding|ring/i.test(t)) return "💍";
+		if (/reno|furnit/i.test(t)) return "🛋️";
+		if (/stamp|duty|legal/i.test(t)) return "📜";
+		if (/hdb|flat|house|home|condo/i.test(t)) return "🏡";
+		if (/travel|trip|holiday|honeymoon/i.test(t)) return "✈️";
+		if (/car/i.test(t)) return "🚗";
+		if (/emergency|rainy/i.test(t)) return "☂️";
+		return "🎯";
+	},
 
 	monthsSinceStart() {
 		const s = new Date(Config.startDate), n = new Date();
@@ -80,7 +138,7 @@ export default {
 	},
 
 	// ---------- Everything the UI needs ----------
-	model(stored, status, loading) {
+	model(stored, status, loading, goalsData, goalsStatus, goalsBusy) {
 		const d = stored && stored.positions ? stored : Config.snapshot;
 		const months = this.monthsSinceStart();
 
@@ -115,7 +173,20 @@ export default {
 			return { who, asOf: v.asOf, pots, total: pots.reduce((a, p) => a + p.total, 0) };
 		});
 
-		const goals = Config.goals.map(g => ({ ...g, pct: g.target ? Math.min(100, (g.saved / g.target) * 100) : null }));
+		const n = x => { const v = Number(String(x ?? "").replace(/[^0-9.-]/g, "")); return isFinite(v) ? v : 0; };
+		const live = Array.isArray(goalsData);
+		const src = live ? goalsData : Config.goals.map((g, i) => ({
+			id: "cfg-" + i, group: g.group, goal: g.name, target: g.target ?? "", saved: g.saved,
+			veron: g.split ? g.split.Veron : "", raziq: g.split ? g.split.Raziq : "", source: g.source || ""
+		}));
+		const goals = src.map(g => {
+			const target = n(g.target), saved = n(g.saved);
+			return {
+				id: String(g.id), group: g.group || "Other", goal: g.goal || "Goal", source: g.source || "",
+				target: target || null, saved, veron: n(g.veron) || null, raziq: n(g.raziq) || null,
+				emoji: this.goalIcon(g), pct: target ? Math.min(100, (saved / target) * 100) : null
+			};
+		});
 
 		const rd = String(d.reportDate || "");
 		const reportDate = rd.length === 8 ? rd.slice(0, 4) + "-" + rd.slice(4, 6) + "-" + rd.slice(6, 8) : rd;
@@ -131,7 +202,8 @@ export default {
 			growth: d.nav - ibkrContributed,
 			growthPct: ibkrContributed ? ((d.nav - ibkrContributed) / ibkrContributed) * 100 : 0,
 			nestEgg: d.nav + jointSavings,
-			contributions, positions, themes, personal, goals
+			contributions, positions, themes, personal, goals,
+			goalsLive: live, goalsStatus: goalsStatus || "", goalsBusy: !!goalsBusy
 		};
 	}
 }
