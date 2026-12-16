@@ -1,0 +1,1 @@
+select pp_api({{this.params.action || "list"}}, {{JSON.stringify(this.params.payload || {})}}::jsonb) as data;

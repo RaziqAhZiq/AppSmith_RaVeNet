@@ -16,15 +16,15 @@
         "value": "false"
       },
       {
-        "name": "goalsData",
+        "name": "db",
         "value": "null"
       },
       {
-        "name": "goalsStatus",
+        "name": "dbStatus",
         "value": "\"\""
       },
       {
-        "name": "goalsBusy",
+        "name": "dbBusy",
         "value": "false"
       }
     ]

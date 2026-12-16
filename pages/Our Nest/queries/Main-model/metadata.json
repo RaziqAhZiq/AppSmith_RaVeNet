@@ -17,13 +17,16 @@
           "name": "loading"
         },
         {
-          "name": "goalsData"
+          "name": "db"
         },
         {
-          "name": "goalsStatus"
+          "name": "dbStatus"
         },
         {
-          "name": "goalsBusy"
+          "name": "dbBusy"
+        },
+        {
+          "name": "meStored"
         }
       ],
       "paginationType": "NONE",

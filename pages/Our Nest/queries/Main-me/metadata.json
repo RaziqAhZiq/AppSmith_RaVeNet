@@ -1,6 +1,6 @@
 {
-  "gitSyncId": "68a1eb485a6a5a7e1f74ff12_c79c284f-fef9-4ce1-9407-f2370aed567d",
-  "id": "Our Nest_Main.goalsCall",
+  "gitSyncId": "68a1eb485a6a5a7e1f74ff12_b524a1fa-175a-4065-9a33-4b43097ad971",
+  "id": "Our Nest_Main.me",
   "pluginId": "js-plugin",
   "pluginType": "JS",
   "unpublishedAction": {
@@ -8,7 +8,7 @@
       "encodeParamsToggle": true,
       "jsArguments": [
         {
-          "name": "params"
+          "name": "stored"
         }
       ],
       "paginationType": "NONE",
@@ -26,8 +26,8 @@
         "key": "body"
       }
     ],
-    "fullyQualifiedName": "Main.goalsCall",
-    "name": "goalsCall",
+    "fullyQualifiedName": "Main.me",
+    "name": "me",
     "pageId": "Our Nest",
     "runBehaviour": "MANUAL",
     "userSetOnLoad": false

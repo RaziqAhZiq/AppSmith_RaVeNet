@@ -1,6 +1,6 @@
 {
-  "gitSyncId": "68a1eb485a6a5a7e1f74ff12_fb13d51e-62a7-4fdc-8c67-b168aee9288c",
-  "id": "Our Nest_Main.b64url",
+  "gitSyncId": "68a1eb485a6a5a7e1f74ff12_6812e870-5bee-48fd-9d76-035e35b2b3c4",
+  "id": "Our Nest_Main.dbCall",
   "pluginId": "js-plugin",
   "pluginType": "JS",
   "unpublishedAction": {
@@ -8,7 +8,10 @@
       "encodeParamsToggle": true,
       "jsArguments": [
         {
-          "name": "s"
+          "name": "action"
+        },
+        {
+          "name": "payload"
         }
       ],
       "paginationType": "NONE",
@@ -26,8 +29,8 @@
         "key": "body"
       }
     ],
-    "fullyQualifiedName": "Main.b64url",
-    "name": "b64url",
+    "fullyQualifiedName": "Main.dbCall",
+    "name": "dbCall",
     "pageId": "Our Nest",
     "runBehaviour": "MANUAL",
     "userSetOnLoad": false

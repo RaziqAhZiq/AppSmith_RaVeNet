@@ -1,51 +1,58 @@
 export default {
 	status: "",
 	loading: false,
-	goalsData: null,
-	goalsStatus: "",
-	goalsBusy: false,
+	db: null,          // { pots, goals, joint } from Supabase
+	dbStatus: "",
+	dbBusy: false,
 
-	// ---------- Shared goals (App Goals tab, via the Apps Script API) ----------
-	// base64url: only letters, digits, - and _, so it survives the URL untouched
-	b64url(s) {
-		return btoa(unescape(encodeURIComponent(s))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-	},
-
-	async goalsCall(params) {
-		this.goalsBusy = true;
+	// ---------- Supabase (PocketDB) - one function, returns full state ----------
+	async dbCall(action, payload) {
+		this.dbBusy = true;
 		try {
-			const r = await Goals_Call.run(params);
-			const d = typeof r === "string" ? JSON.parse(r) : r;
-			if (!d || !d.ok) throw new Error((d && d.error) || "no response");
-			this.goalsData = d.goals;
-			this.goalsStatus = "";
-			return d.goals;
+			const rows = await Pocket_Call.run({ action, payload: payload || {} });
+			let d = rows && rows[0] ? rows[0].data : null;
+			if (typeof d === "string") d = JSON.parse(d);
+			if (!d || !Array.isArray(d.pots)) throw new Error("no data returned");
+			this.db = d;
+			this.dbStatus = "";
+			return d;
 		} catch (e) {
-			// never show the request URL: it carries the key
-			const msg = String(e.message || e).replace(/https?:\S+/g, "").replace(/key=[^&\s"]+/g, "").slice(0, 120);
-			this.goalsStatus = "Couldn't reach the goals sheet" + (msg.trim() ? " (" + msg.trim() + ")" : "");
+			const msg = String(e.message || e).replace(/postgres(ql)?:\/\/\S+/gi, "").slice(0, 140);
+			this.dbStatus = "Couldn't reach the database (" + msg + ")";
 			return null;
 		} finally {
-			this.goalsBusy = false;
+			this.dbBusy = false;
 		}
+	},
+
+	// Who is using this browser: Raziq is detected by email, anyone else picks once
+	me(stored) {
+		if (stored === "Raziq" || stored === "Veron") return stored;
+		const email = String((appsmith.user && appsmith.user.email) || "").toLowerCase();
+		return email === "naraziq@gmail.com" ? "Raziq" : "";
 	},
 
 	// Every click in the dashboard lands here
 	async handle(a) {
 		if (!a || !a.type) return;
 		const p = a.payload || {};
-		if (a.type === "ready" || a.type === "reloadGoals") return this.goalsCall({ action: "list" });
-		if (a.type === "saveGoal") {
-			const ok = await this.goalsCall({ action: "save", g: this.b64url(JSON.stringify(p.goal)) });
-			showAlert(ok ? "Goal saved 💖" : this.goalsStatus, ok ? "success" : "error");
-			return;
+		const me = this.me(appsmith.store.pocketMe);
+		const done = (ok, yes, kind) => showAlert(ok ? yes : this.dbStatus, ok ? (kind || "success") : "error");
+		switch (a.type) {
+			case "ready": return this.dbCall("list");
+			case "setMe": await storeValue("pocketMe", p.who, true); return;
+			case "saveGoal": return done(await this.dbCall("saveGoal", p.goal), "Goal saved 💖");
+			case "deleteGoal": return done(await this.dbCall("deleteGoal", { id: p.id }), "Goal removed", "info");
+			case "savePot":
+				if (!me || p.pot.owner !== me) return showAlert("You can only edit your own pots", "warning");
+				return done(await this.dbCall("savePot", { ...p.pot, by: me }), "Pot saved 💖");
+			case "deletePot":
+				if (!me || p.owner !== me) return showAlert("You can only edit your own pots", "warning");
+				return done(await this.dbCall("deletePot", { id: p.id, owner: me }), "Pot removed", "info");
+			case "saveJoint":
+				return done(await this.dbCall("saveJoint", p.row), "Monthly amounts saved 💖");
+			case "refresh": return this.refresh();
 		}
-		if (a.type === "deleteGoal") {
-			const ok = await this.goalsCall({ action: "delete", id: p.id });
-			showAlert(ok ? "Goal removed" : this.goalsStatus, ok ? "info" : "error");
-			return;
-		}
-		if (a.type === "refresh") return this.refresh();
 	},
 
 	goalIcon(g) {
@@ -138,11 +145,14 @@ export default {
 	},
 
 	// ---------- Everything the UI needs ----------
-	model(stored, status, loading, goalsData, goalsStatus, goalsBusy) {
+	model(stored, status, loading, db, dbStatus, dbBusy, meStored) {
 		const d = stored && stored.positions ? stored : Config.snapshot;
 		const months = this.monthsSinceStart();
+		const live = !!(db && Array.isArray(db.pots));
+		const n = x => { const v = Number(String(x ?? "").replace(/[^0-9.-]/g, "")); return isFinite(v) ? v : 0; };
 
-		const contributions = Config.contributions.map(c => ({
+		const jointSrc = live ? db.joint.map(j => ({ key: j.id, name: j.name, emoji: j.emoji, veron: n(j.veron), raziq: n(j.raziq) })) : Config.contributions;
+		const contributions = jointSrc.map(c => ({
 			...c, combined: c.veron + c.raziq, total: (c.veron + c.raziq) * months,
 			veronTotal: c.veron * months, raziqTotal: c.raziq * months
 		}));
@@ -168,14 +178,17 @@ export default {
 			return { name: t, value: ps.reduce((a, p) => a + p.valueBase, 0), symbols: ps.map(p => p.symbol) };
 		}).filter(t => t.value > 0).sort((a, b) => b.value - a.value);
 
-		const personal = Object.entries(Config.personal).map(([who, v]) => {
-			const pots = v.pots.map(p => ({ ...p, total: p.capital + p.monthly * p.months }));
-			return { who, asOf: v.asOf, pots, total: pots.reduce((a, p) => a + p.total, 0) };
+		const allPots = live ? db.pots.map(p => ({
+			id: p.id, owner: p.owner, name: p.name, type: p.type || "Savings", platform: p.platform || "",
+			balance: n(p.balance), monthly: n(p.monthly), updatedAt: p.updated_at, updatedBy: p.updated_by || ""
+		})) : [];
+		const personal = ["Veron", "Raziq"].map(who => {
+			const pots = allPots.filter(p => p.owner === who);
+			const last = pots.map(p => p.updatedAt).filter(Boolean).sort().pop();
+			return { who, pots, total: pots.reduce((a, p) => a + p.balance, 0), monthly: pots.reduce((a, p) => a + p.monthly, 0), updatedAt: last || null };
 		});
 
-		const n = x => { const v = Number(String(x ?? "").replace(/[^0-9.-]/g, "")); return isFinite(v) ? v : 0; };
-		const live = Array.isArray(goalsData);
-		const src = live ? goalsData : Config.goals.map((g, i) => ({
+		const src = live ? db.goals.map(g => ({ ...g, group: g.grp })) : Config.goals.map((g, i) => ({
 			id: "cfg-" + i, group: g.group, goal: g.name, target: g.target ?? "", saved: g.saved,
 			veron: g.split ? g.split.Veron : "", raziq: g.split ? g.split.Raziq : "", source: g.source || ""
 		}));
@@ -193,7 +206,7 @@ export default {
 
 		return {
 			ccy: Config.baseCcy, live: !!d.live, reportDate, fetchedAt: d.fetchedAt || null,
-			status: status || (d.live ? "Live from IBKR" : "Snapshot from your sheet (16 Dec 2026)"),
+			status: status || (d.live ? "Live from IBKR" : "IBKR snapshot (16 Dec 2026)"),
 			loading: !!loading, hasQueryId: !!Config.flexQueryId,
 			months, startDate: Config.startDate,
 			nav: d.nav, cash: d.nav - posTotal, posTotal, pnlTotal, costTotal,
@@ -203,7 +216,9 @@ export default {
 			growthPct: ibkrContributed ? ((d.nav - ibkrContributed) / ibkrContributed) * 100 : 0,
 			nestEgg: d.nav + jointSavings,
 			contributions, positions, themes, personal, goals,
-			goalsLive: live, goalsStatus: goalsStatus || "", goalsBusy: !!goalsBusy
+			me: this.me(meStored),
+			dbLive: live, dbStatus: dbStatus || "", dbBusy: !!dbBusy,
+			goalsLive: live, goalsStatus: dbStatus || "", goalsBusy: !!dbBusy
 		};
 	}
 }
