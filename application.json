@@ -1,7 +1,7 @@
 {
   "appIsExample": false,
   "appLayout": {
-    "type": "MOBILE"
+    "type": "FLUID"
   },
   "applicationDetail": {
     "navigationSetting": {
@@ -28,15 +28,19 @@
   "pages": [
     {
       "id": "Net Worth Calculator",
-      "isDefault": true
+      "isDefault": false
     },
     {
       "id": "Portfolio Splitter",
       "isDefault": false
+    },
+    {
+      "id": "Our Nest",
+      "isDefault": true
     }
   ],
   "unpublishedAppLayout": {
-    "type": "MOBILE"
+    "type": "FLUID"
   },
   "unpublishedApplicationDetail": {
     "navigationSetting": {

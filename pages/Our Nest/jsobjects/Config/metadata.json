@@ -1,0 +1,44 @@
+{
+  "gitSyncId": "68a1eb485a6a5a7e1f74ff12_0436eef8-3a91-471b-bf09-c683789033f3",
+  "id": "Our Nest_Config",
+  "unpublishedCollection": {
+    "name": "Config",
+    "pageId": "Our Nest",
+    "pluginId": "js-plugin",
+    "pluginType": "JS",
+    "variables": [
+      {
+        "name": "flexQueryId",
+        "value": "\"\""
+      },
+      {
+        "name": "baseCcy",
+        "value": "\"SGD\""
+      },
+      {
+        "name": "startDate",
+        "value": "\"2025-09-01\""
+      },
+      {
+        "name": "contributions",
+        "value": "[{\n  name: \"Joint Savings\",\n  key: \"savings\",\n  veron: 100,\n  raziq: 100,\n  emoji: \"🐷\"\n}, {\n  name: \"Investments (IBKR)\",\n  key: \"ibkr\",\n  veron: 200,\n  raziq: 200,\n  emoji: \"📈\"\n}]"
+      },
+      {
+        "name": "personal",
+        "value": "{\n  Veron: {\n    asOf: \"Jun 2026\",\n    pots: [{\n      name: \"Core\",\n      capital: 850,\n      monthly: 100,\n      months: 2\n    }, {\n      name: \"AI\",\n      capital: 400,\n      monthly: 100,\n      months: 2\n    }, {\n      name: \"China\",\n      capital: 300,\n      monthly: 50,\n      months: 2\n    }, {\n      name: \"Webull\",\n      capital: 100,\n      monthly: 0,\n      months: 0\n    }, {\n      name: \"Savings\",\n      capital: 30000,\n      monthly: 0,\n      months: 0\n    }]\n  },\n  Raziq: {\n    asOf: \"\",\n    pots: []\n  }\n}"
+      },
+      {
+        "name": "goals",
+        "value": "[{\n  name: \"HDB option fee\",\n  group: \"HDB Flat\",\n  emoji: \"🏡\",\n  target: 2000,\n  saved: 2000,\n  split: {\n    Veron: 1000,\n    Raziq: 1000\n  },\n  source: \"Cash\"\n}, {\n  name: \"Flat cost\",\n  group: \"HDB Flat\",\n  emoji: \"🏠\",\n  target: null,\n  saved: 0\n}, {\n  name: \"Stamp duty & fees\",\n  group: \"HDB Flat\",\n  emoji: \"📜\",\n  target: null,\n  saved: 0\n}, {\n  name: \"Renovation\",\n  group: \"Renovation\",\n  emoji: \"🛋️\",\n  target: null,\n  saved: 0\n}, {\n  name: \"Wedding\",\n  group: \"Wedding\",\n  emoji: \"💍\",\n  target: null,\n  saved: 0\n}]"
+      },
+      {
+        "name": "themes",
+        "value": "{\n  \"Global core\": [\"VWRA\"],\n  \"Singapore\": [\"ES3\"],\n  \"Quantum\": [\"QTUM\", \"IONQ\", \"QBTS\"],\n  \"AI & chips\": [\"NVDA\", \"ALAB\"],\n  \"Cybersecurity\": [\"CRWD\", \"PANW\"],\n  \"Robotics & EV\": [\"TSLA\", \"SYM\"]\n}"
+      },
+      {
+        "name": "snapshot",
+        "value": "{\n  reportDate: \"20261216\",\n  nav: 5590.57,\n  live: false,\n  positions: [{\n    symbol: \"ES3\",\n    description: \"STATE STRT SPDR STRAITS TIME\",\n    currency: \"SGD\",\n    fx: 1,\n    qty: 233,\n    price: 4.825,\n    value: 1124.22,\n    cost: 1247.725401,\n    pnl: -123.500447\n  }, {\n    symbol: \"ALAB\",\n    description: \"ASTERA LABS INC\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 0.1247,\n    price: 187.75,\n    value: 23.41,\n    cost: 49.9496,\n    pnl: -26.537175\n  }, {\n    symbol: \"CRWD\",\n    description: \"CROWDSTRIKE HOLDINGS INC - A\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 0.4792,\n    price: 231.25,\n    value: 110.81,\n    cost: 99.9105,\n    pnl: 10.9045\n  }, {\n    symbol: \"IONQ\",\n    description: \"IONQ INC\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 1.5105,\n    price: 29.3,\n    value: 44.26,\n    cost: 69.9968,\n    pnl: -25.739151\n  }, {\n    symbol: \"NVDA\",\n    description: \"NVIDIA CORP\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 1.2314,\n    price: 118.2153,\n    value: 145.57,\n    cost: 244.9538,\n    pnl: -99.383478\n  }, {\n    symbol: \"QBTS\",\n    description: \"D-WAVE QUANTUM INC\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 2.7045,\n    price: 8.69,\n    value: 23.5,\n    cost: 54.9996,\n    pnl: -31.497496\n  }, {\n    symbol: \"QTUM\",\n    description: \"DEFIANCE QUANTUM ETF\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 2.8392,\n    price: 120.85,\n    value: 343.12,\n    cost: 409.7145,\n    pnl: -66.597184\n  }, {\n    symbol: \"SYM\",\n    description: \"SYMBOTIC INC\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 0.9206,\n    price: 31.75,\n    value: 29.23,\n    cost: 39.996,\n    pnl: -10.76695\n  }, {\n    symbol: \"TSLA\",\n    description: \"TESLA INC\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 0.2021,\n    price: 364.19,\n    value: 73.6,\n    cost: 79.945,\n    pnl: -6.3422\n  }, {\n    symbol: \"VWRA\",\n    description: \"VANG FTSE AW USDA\",\n    currency: \"USD\",\n    fx: 1.301074,\n    qty: 15.1358,\n    price: 174.08,\n    value: 2634.84,\n    cost: 2744.6992,\n    pnl: -109.859108\n  }]\n}"
+      }
+    ]
+  }
+}
