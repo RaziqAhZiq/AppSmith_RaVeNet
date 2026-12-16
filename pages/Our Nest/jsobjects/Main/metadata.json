@@ -1,0 +1,20 @@
+{
+  "gitSyncId": "68a1eb485a6a5a7e1f74ff12_fb88dfcb-5e74-4d0f-9596-1effb519e4bc",
+  "id": "Our Nest_Main",
+  "unpublishedCollection": {
+    "name": "Main",
+    "pageId": "Our Nest",
+    "pluginId": "js-plugin",
+    "pluginType": "JS",
+    "variables": [
+      {
+        "name": "status",
+        "value": "\"\""
+      },
+      {
+        "name": "loading",
+        "value": "false"
+      }
+    ]
+  }
+}

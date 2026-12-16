@@ -13,6 +13,6 @@
       amount: l.amount ? Number(l.amount) : 0
     })) 
   }},
-  "months": {{ MonthsSlider.value || 36 }},
-  "risk_override": {{ SelectRisk.selectedOptionValue || null }}
+  "months": {{ appsmith.store.nwMonths || 36 }},
+  "risk_override": {{ appsmith.store.nwRisk || null }}
 }

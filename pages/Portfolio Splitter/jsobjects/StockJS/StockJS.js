@@ -9,16 +9,22 @@ export default {
     return m ? Number(m.join("")) : 0;
   },
 
-  // Fetch all prices in parallel and store
+  // Fetch prices one at a time (RapidAPI rate-limits parallel calls).
+  // Retries once, and keeps the last good price if a ticker still fails.
   async refresh() {
-    const results = await Promise.all(
-      this.tickers.map(t =>
-        QuoteAPI.run({ symbol: t })
-          .then(res => [t, this._toNum(res?.body?.primaryData?.lastSalePrice)])
-          .catch(() => [t, 0])
-      )
-    );
-    const out = Object.fromEntries(results);
+    const wait = ms => new Promise(r => setTimeout(r, ms));
+    const out = { ...(appsmith.store.prices || {}) };
+    for (const t of this.tickers) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        try {
+          const res = await QuoteAPI.run({ symbol: t });
+          const px = this._toNum(res?.body?.primaryData?.lastSalePrice);
+          if (px > 0) { out[t] = px; break; }
+        } catch (e) {}
+        await wait(1500);
+      }
+      await wait(1100);
+    }
     await storeValue("prices", out);
     return out;
   },
