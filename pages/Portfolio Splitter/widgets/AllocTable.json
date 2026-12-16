@@ -89,6 +89,7 @@
       "key": "primaryColumns.total.computedValue"
     }
   ],
+  "dynamicHeight": "FIXED",
   "dynamicPropertyPathList": [
     {
       "key": "tableData"
