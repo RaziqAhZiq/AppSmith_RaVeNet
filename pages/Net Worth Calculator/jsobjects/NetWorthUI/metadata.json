@@ -1,0 +1,24 @@
+{
+  "gitSyncId": "6b21feee1060b6f3cef0bcf0_45aae4e3-3cc9-4e42-a15c-78e27f411a99",
+  "id": "Net Worth Calculator_NetWorthUI",
+  "unpublishedCollection": {
+    "name": "NetWorthUI",
+    "pageId": "Net Worth Calculator",
+    "pluginId": "js-plugin",
+    "pluginType": "JS",
+    "variables": [
+      {
+        "name": "busy",
+        "value": "false"
+      },
+      {
+        "name": "error",
+        "value": "\"\""
+      },
+      {
+        "name": "riskOptions",
+        "value": "[{\n  label: \"Auto\",\n  value: \"\"\n}, {\n  label: \"Stabilize\",\n  value: \"Stabilize\"\n}, {\n  label: \"Conservative\",\n  value: \"Conservative\"\n}, {\n  label: \"Balanced\",\n  value: \"Balanced\"\n}, {\n  label: \"Growth\",\n  value: \"Growth\"\n}, {\n  label: \"Aggressive\",\n  value: \"Aggressive\"\n}]"
+      }
+    ]
+  }
+}

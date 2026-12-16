@@ -13,6 +13,6 @@
 		amount: l.amount === "" || l.amount == null ? 0 : Number(l.amount)
 	}))
 	}},
-	"risk_override": {{ SelectRisk.selectedOptionValue || null }},
-	"income_monthly": {{ IncomeInput.text ? Number(IncomeInput.text) : null }}
+	"risk_override": {{ appsmith.store.nwRisk || null }},
+	"income_monthly": {{ appsmith.store.nwIncome ? Number(appsmith.store.nwIncome) : null }}
 }

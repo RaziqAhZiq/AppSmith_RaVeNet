@@ -1,0 +1,16 @@
+{
+  "gitSyncId": "6b21feee1060b6f3cef0bcf0_9df2404e-1248-417d-af2a-f767b3e98159",
+  "id": "Portfolio Splitter_SplitterUI",
+  "unpublishedCollection": {
+    "name": "SplitterUI",
+    "pageId": "Portfolio Splitter",
+    "pluginId": "js-plugin",
+    "pluginType": "JS",
+    "variables": [
+      {
+        "name": "busy",
+        "value": "false"
+      }
+    ]
+  }
+}
