@@ -1,7 +1,7 @@
 export default {
 	// IBKR Flex Query ID (Client Portal > Performance & Reports > Flex Queries). Not a secret.
 	// The Flex token is NOT stored here: it lives in the "IBKR Flex" datasource (API key auth).
-	flexQueryId: "",
+	flexQueryId: "1747848",
 
 	baseCcy: "SGD",
 	startDate: "2025-09-01",
